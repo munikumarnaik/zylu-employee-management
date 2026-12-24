@@ -74,15 +74,17 @@ class EmployeeApiTest extends TestCase
 
     public function test_r4_create(): void
     {
-        $this->postJson('/api/employees', $this->payload(['email' => 'Asha@Example.com']))
+        $response = $this->postJson('/api/employees', $this->payload(['email' => 'Asha@Example.com']))
             ->assertCreated()
-            ->assertJsonPath('data.employee_code', 'ZY-0001')
             ->assertJsonPath('data.email', 'asha@example.com')
             ->assertJsonPath('data.joined_on', '2020-06-01')
             ->assertJsonPath('data.tenure', ['years' => 6, 'months' => 6])
             ->assertJsonPath('data.is_highlighted', true);
 
-        $this->assertDatabaseHas('employees', ['employee_code' => 'ZY-0001', 'name' => 'Asha Pillai']);
+        // Built from the real id: MySQL does not reset ids between tests.
+        $code = sprintf('ZY-%04d', $response->json('data.id'));
+        $response->assertJsonPath('data.employee_code', $code);
+        $this->assertDatabaseHas('employees', ['employee_code' => $code, 'name' => 'Asha Pillai']);
     }
 
     public function test_new_employees_default_to_active(): void

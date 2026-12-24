@@ -16,7 +16,7 @@ immediately recognisable by highlighting them in green.
 |----|-------------|
 | R1 | The app displays all employees. |
 | R2 | An employee who is **active** AND has **completed more than 5 years** is highlighted in green. |
-| R3 | Backend is PHP/Laravel, frontend is Flutter, data is stored in a database. |
+| R3 | Backend is PHP/Laravel, frontend is Flutter, data is stored in MySQL. |
 
 ### Added to make it a usable management app
 

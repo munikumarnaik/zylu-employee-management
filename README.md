@@ -1,6 +1,6 @@
 # Zylu Employee Management
 
-An employee directory built with **Laravel** (API), **Flutter** (app) and **SQLite**.
+An employee directory built with **Laravel** (API), **Flutter** (app) and **MySQL**.
 It lists every employee and highlights in **green** those who are active and have completed
 more than five years with the organisation.
 
@@ -15,6 +15,13 @@ more than five years with the organisation.
 | All employees | Employee details | Dark theme, filtered |
 |:---:|:---:|:---:|
 | <img src="docs/mobile-list.png" width="250" alt="Employee list on a phone"> | <img src="docs/mobile-details.png" width="250" alt="Employee details on a phone"> | <img src="docs/mobile-dark.png" width="250" alt="Highlighted employees in the dark theme"> |
+
+**Data in MySQL**
+
+The tables, all 18 sample employees, and the seven who are active with more than five years
+(the same seven the app shows in green):
+
+<img src="docs/mysql-data.jpg" width="700" alt="MySQL queries listing the tables, all employees, and the seven highlighted employees">
 
 ## Project layout
 
@@ -32,29 +39,45 @@ more than five years with the organisation.
 
 ## Requirements
 
-- PHP 8.4.1 or newer with the `pdo_sqlite` extension, and Composer
+- PHP 8.4.1 or newer with the `pdo_mysql` extension, and Composer
+- MySQL 8 or newer
 - Flutter 3.50 or newer (Dart 3.14)
 - Chrome, or an Android/iOS device or emulator
 
-No database server is needed.
+The backend tests also use the `pdo_sqlite` extension.
 
 ## Run it
 
-**1. API** (first terminal)
+**1. Database**
+
+With MySQL running, open it with `mysql -u root -p` (press Enter if root has no password) and run,
+with a password of your own:
+
+```sql
+CREATE DATABASE zylu_employees CHARACTER SET utf8mb4;
+CREATE USER 'zylu'@'localhost' IDENTIFIED BY 'your-password';
+GRANT ALL PRIVILEGES ON zylu_employees.* TO 'zylu'@'localhost';
+```
+
+**2. API** (first terminal)
 
 ```bash
 cd backend
 composer install
 cp .env.example .env
+```
+
+Set `DB_PASSWORD` in `backend/.env` to the password you chose, then:
+
+```bash
 php artisan key:generate
-touch database/database.sqlite
 php artisan migrate --seed
 php artisan serve
 ```
 
 The API is now at `http://127.0.0.1:8000/api/employees`, with 18 fictional employees.
 
-**2. App** (second terminal)
+**3. App** (second terminal)
 
 ```bash
 cd frontend
@@ -75,6 +98,8 @@ flutter run --dart-define=API_URL=http://192.168.1.10:8000/api
 cd backend && php artisan test
 cd frontend && flutter analyze && flutter test
 ```
+
+The backend tests run on an in-memory SQLite database, so they never touch your MySQL data.
 
 ## How the green highlight works
 
